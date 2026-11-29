@@ -11,3 +11,54 @@
 .rivalLink:focus-visible{outline:3px solid #f4d9a1;outline-offset:4px}
 .rivalAction small{color:#b9ac97;font-size:13px}
 @media(max-width:650px){.rivalBanner{align-items:flex-start;flex-direction:column;padding:25px;gap:22px}.rivalAction{width:100%;justify-items:start}.rivalLink{width:100%}}
+
+.depositSummary {
+  margin: 16px 0;
+  padding: 16px;
+  border: 1px solid #545178;
+  border-radius: 12px;
+  background: #23223a;
+}
+
+.depositSummary p {
+  margin: 8px 0;
+}
+
+.depositSummary strong {
+  display: block;
+  margin-top: 12px;
+  color: #c5b4ff;
+}
+
+.depositPreview {
+  display: block;
+  width: 100%;
+  max-height: 650px;
+  object-fit: contain;
+  margin: 16px 0;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.bookingItem > input {
+  margin: 14px 0;
+}
+
+.bookingItem .actions {
+  margin-top: 14px;
+}
+
+#arenaHistoryButton {
+  border-color: #9c8ae0;
+}
+
+@media (max-width: 600px) {
+  nav .actions {
+    width: 100%;
+  }
+
+  nav .actions button {
+    flex: 1 1 auto;
+    font-size: 13px;
+  }
+}
