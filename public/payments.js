@@ -119,16 +119,31 @@ async function paymentManager(){
  if(b.dp?.status==='PENDING'){
  const note=field(item,'note','Catatan verifikasi','text','',false);note.maxLength=300;
  const actions=E('div','','actions');
- for(const [label,status]of [['Terima DP','APPROVED'],['Tolak DP','REJECTED']]){
+ for(const [label,status]of [['Terima DP & Konfirmasi Booking','APPROVED'],['Tolak DP','REJECTED']]){
  actions.append(button(label,async()=>{
  if(status==='REJECTED'&&!note.value.trim()){item.append(E('p','Isi alasan penolakan.','error'));return;}
- if(!confirm(status==='APPROVED'?'Dana sudah diterima? DP akan dicatat ke pemasukan.':'Tolak bukti DP?'))return;
+ if(!confirm(status==='APPROVED'?'Dana DP sudah diterima? Booking akan dikonfirmasi dan DP dicatat ke pemasukan.':'Tolak bukti DP?'))return;
  actions.querySelectorAll('button').forEach(x=>x.disabled=true);
  try{await api('dpReview',{id:b.id,dpId:b.dp.id,status,note:note.value});if(view===paymentView)await paymentManager();}
  catch(e){item.append(E('p',e.message,'error'));actions.querySelectorAll('button').forEach(x=>x.disabled=false);}
  }));
  }item.append(actions);
  }
+ const bookingActions=E('div','','actions');
+ const bookingOptions=b.status==='PENDING'?[['Tolak Booking','REJECTED']]:[];
+ if(['PENDING','CONFIRMED'].includes(b.status))bookingOptions.push(['Batalkan Booking','CANCELLED']);
+ bookingOptions.forEach(([label,status])=>bookingActions.append(button(label,async()=>{
+ const message=b.paid>0&&status==='CANCELLED'?
+ 'Batalkan booking? Penerimaan yang sudah tercatat tetap ada. Penyelesaian pengembalian dana dilakukan dengan penyewa.':
+ label+' ini?';
+ if(!confirm(message))return;
+ const note=prompt('Catatan untuk penyewa (opsional):','');
+ if(note===null)return;
+ bookingActions.querySelectorAll('button').forEach(x=>x.disabled=true);
+ try{await api('review',{id:b.id,status,note});if(view===paymentView)await paymentManager();await loadSlots();}
+ catch(e){item.append(E('p',e.message,'error'));bookingActions.querySelectorAll('button').forEach(x=>x.disabled=false);}
+ })));
+ item.append(bookingActions);
  if(['PENDING','CONFIRMED'].includes(b.status)&&b.remaining>0&&b.dp?.status!=='PENDING')item.append(button('Konfirmasi Lunas · '+money(b.remaining),()=>paidForm(b)));
  list.append(item);
  });

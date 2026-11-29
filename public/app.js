@@ -118,30 +118,11 @@ async function admin(){
  const body=modal('Login Pengelola'),form=E('form'),password=field(form,'password','Password','password'),error=E('p','','error'),submit=E('button','Masuk');form.append(error,submit);body.append(form);
  form.onsubmit=async e=>{e.preventDefault();submit.disabled=true;try{const result=await api('login',{password:password.value});token=result.token;sessionStorage.setItem('arena-admin',token);admin();}catch(err){error.textContent=err.message;}finally{submit.disabled=false;}};return;
  }
- const body=modal('Pengelolaan Booking');
- body.append(button('Harga & fasilitas',settings),button('Keluar',()=>{token='';sessionStorage.removeItem('arena-admin');$('modal').close();}));
- try{
- const records=await api('list'),dateInput=field(body,'filterDate','Filter tanggal','date','',false);
- const list=E('div');body.append(list);
- function show(){
- list.replaceChildren();
- records.filter(b=>!dateInput.value||b.date===dateInput.value).forEach(b=>{
- const item=E('section','','bookingItem');item.append(E('h3',b.name),E('p',b.phone));receiptDetails(item,b);
- if(b.note)item.append(E('p',b.note));
- const note=E('input');note.placeholder='Catatan konfirmasi / pembatalan';note.maxLength=300;item.append(note);
- const actions=E('div','','actions');
- const options=b.status==='PENDING'?[['Konfirmasi','CONFIRMED'],['Tolak','REJECTED']]:[];
- if(['PENDING','CONFIRMED'].includes(b.status))options.push(['Batalkan','CANCELLED']);
- options.forEach(([label,status])=>actions.append(button(label,async()=>{
- if(!confirm(label+' booking ini?'))return;
- actions.querySelectorAll('button').forEach(x=>x.disabled=true);
- try{await api('review',{id:b.id,status,note:note.value});await admin();await loadSlots();}
- catch(e){item.append(E('p',e.message,'error'));actions.querySelectorAll('button').forEach(x=>x.disabled=false);}
- })));item.append(actions);list.append(item);
- });
- if(!list.children.length)list.append(E('p','Belum ada booking untuk tanggal ini.'));
- }dateInput.oninput=show;show();
- }catch(e){body.append(E('p',e.message,'error'));}
+ const body=modal('Pengelola');
+ body.append(E('p','Kelola konfirmasi booking, bukti DP, pelunasan, dan pemasukan melalui Pembayaran & Lunas.','hint'));
+ body.append(button('Pembayaran & Lunas',paymentManager),button('Harga & fasilitas',settings),button('Keluar',()=>{
+ token='';sessionStorage.removeItem('arena-admin');$('modal').close();
+ }));
 }
 async function settings(){
  const body=modal('Harga & Fasilitas');
